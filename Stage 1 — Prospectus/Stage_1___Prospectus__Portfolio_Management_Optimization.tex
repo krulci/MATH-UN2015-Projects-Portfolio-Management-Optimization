@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{graphicx}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\title{\textbf{Stage 1 --- Prospectus: Portfolio Management Optimization}\\
+\large MATH UN2015: Linear Algebra \& Probability (Fall 2026) --- Direction 5}
+\author{\textbf{CourseWorks Group No.:} 7 \\
+\textbf{Group Members:} Alexander Tu (awt2138), Kaining Hu (kh3513), Kevin Fang (kf2870)}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Project Information}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Project Title:} Portfolio Management Optimization
+    \item \textbf{Assigned Direction:} Direction 5 --- Portfolio Design and Asset Allocation
+    \item \textbf{Course:} MATH UN2015 Linear Algebra \& Probability (Fall 2026)
+    \item \textbf{Group Number \& Members:} CourseWorks Group 7; Alexander Tu (awt2138), Kaining Hu (kh3513), Kevin Fang (kf2870).
+\end{itemize}
+
+\section{Question and Motivation}
+\begin{quote}
+\textit{``Suppose you have some money and you want to spend it on several stocks, find the best combination to earn the most using the prediction from a mathematical model. Risk is an important part to consider, since if we only focus on the expected profit, we will only need to spend the money on the best stock which results in a large uncertainty. Interesting because it makes money and the financial market is very complex.''}
+\end{quote}
+
+The primary objective of this project is to model and solve the quantitative trade-off between maximizing expected investment returns and minimizing portfolio risk (uncertainty) using linear algebra and probability theory. Naively allocating $100\%$ of capital into a single asset with the highest expected historical return ignores the asset's volatility and correlations with other assets, exposing the investor to severe tail risk and uncertainty. By modeling asset returns as random vectors in $\mathbb{R}^N$ and quantifying their joint uncertainty via covariance matrices, we can construct optimized portfolios that capture the benefits of mathematical diversification.
+
+\section{Mathematical Setup}
+
+\subsection{Linear Algebra Foundations}
+We consider an investment universe consisting of $N$ risky financial assets. The capital allocation across these assets is represented by a portfolio weight vector $\mathbf{w} \in \mathbb{R}^N$:
+\[
+\mathbf{w} = \begin{bmatrix} w_1 \\ w_2 \\ \vdots \\ w_N \end{bmatrix}
+\]
+where each coordinate $w_i$ represents the proportion of total capital allocated to asset $i$. To ensure full capital allocation, the weight vector must satisfy the budget constraint:
+\[
+\mathbf{1}^T \mathbf{w} = \sum_{i=1}^N w_i = 1
+\]
+where $\mathbf{1} \in \mathbb{R}^N$ is the vector of all ones. Under a long-only investment strategy (prohibiting short-selling), we impose the non-negativity constraint:
+\[
+\mathbf{w} \ge \mathbf{0} \quad \implies \quad w_i \ge 0 \quad \forall i \in \{1, \dots, N\}
+\]
+
+\subsection{Probabilistic Foundations}
+The future returns of the $N$ assets over a given investment period are modeled as a random vector $\mathbf{R} = [R_1, R_2, \dots, R_N]^T \in \mathbb{R}^N$. The probabilistic properties of asset returns are characterized by two primary parameters:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Expected Return Vector ($\boldsymbol{\mu} \in \mathbb{R}^N$):} 
+    \[
+    \boldsymbol{\mu} = \mathbb{E}[\mathbf{R}] = [\mu_1, \mu_2, \dots, \mu_N]^T, \quad \text{where } \mu_i = \mathbb{E}[R_i]
+    \]
+    \item \textbf{Covariance Matrix ($\mathbf{\Sigma} \in \mathbb{R}^{N \times N}$):} A symmetric, positive semidefinite matrix where entry $\Sigma_{ij} = \text{Cov}(R_i, R_j)$ measures the pairwise covariance between asset returns:
+    \[
+    \mathbf{\Sigma} = \begin{bmatrix} 
+    \text{Var}(R_1) & \text{Cov}(R_1, R_2) & \dots & \text{Cov}(R_1, R_N) \\ 
+    \text{Cov}(R_2, R_1) & \text{Var}(R_2) & \dots & \text{Cov}(R_2, R_N) \\ 
+    \vdots & \vdots & \ddots & \vdots \\ 
+    \text{Cov}(R_N, R_1) & \text{Cov}(R_N, R_2) & \dots & \text{Var}(R_N) 
+    \end{bmatrix}
+    \]
+\end{enumerate}
+
+\subsection{Portfolio Expected Return and Variance}
+The total return of the portfolio, $R_{\text{portf}}$, is a linear combination of the random asset returns:
+\[
+R_{\text{portf}} = \mathbf{w}^T \mathbf{R} = \sum_{i=1}^N w_i R_i
+\]
+By linearity of expectation, the expected portfolio return is:
+\[
+\mathbb{E}[R_{\text{portf}}] = \mathbb{E}[\mathbf{w}^T \mathbf{R}] = \mathbf{w}^T \mathbb{E}[\mathbf{R}] = \mathbf{w}^T \boldsymbol{\mu} = \sum_{i=1}^N w_i \mu_i
+\]
+By the bilinearity of covariance, the portfolio risk (variance) is expressed as a quadratic form:
+\[
+\text{Var}(R_{\text{portf}}) = \text{Var}\left(\mathbf{w}^T \mathbf{R}\right) = \mathbf{w}^T \mathbf{\Sigma} \mathbf{w} = \sum_{i=1}^N w_i^2 \text{Var}(R_i) + 2 \sum_{1 \le i < j \le N} w_i w_j \text{Cov}(R_i, R_j)
+\]
+
+\subsection{Optimization Formulations}
+To address the return-risk trade-off, we utilize Markowitz Mean-Variance Optimization (MVP):
+\[
+\begin{aligned}
+\text{maximize}_{\mathbf{w}} \quad & \mathbf{w}^T \boldsymbol{\mu} - \frac{\lambda}{2} \mathbf{w}^T \mathbf{\Sigma} \mathbf{w} \\
+\text{subject to} \quad & \mathbf{1}^T \mathbf{w} = 1, \quad \mathbf{w} \ge \mathbf{0}
+\end{aligned}
+\]
+where $\lambda > 0$ represents the investor's risk-aversion scalar. We benchmark MVP against:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Global Minimum Variance Portfolio (GMVP):} Solves $\min_{\mathbf{w}} \mathbf{w}^T \mathbf{\Sigma} \mathbf{w}$ s.t. $\mathbf{1}^T \mathbf{w} = 1, \mathbf{w} \ge \mathbf{0}$.
+    \item \textbf{Equal-Weighted Baseline ($1/N$):} Sets $w_i = 1/N$ for all $i \in \{1, \dots, N\}$.
+\end{itemize}
+
+\subsection{Topics to Learn}
+We need to further develop numerical expertise in solving constrained Quadratic Programming (QP) problems computationally using Python packages (`cvxpy`, `PyPortfolioOpt`) and study robust parameter estimation methods (e.g., Ledoit-Wolf covariance shrinkage).
+
+\section{Starting Work: Two-Asset Scenario}
+To demonstrate mathematical diversification, we evaluate a 2-asset universe ($N = 2$).
+
+\subsection{Parameters}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Expected Returns:} $\mu_1 = 12\%$ ($0.12$), $\mu_2 = 6\%$ ($0.06$).
+    \item \textbf{Volatilities:} $\sigma_1 = 20\%$ ($0.20$), $\sigma_2 = 10\%$ ($0.10$).
+    \item \textbf{Correlation:} $\rho_{12} = -0.20$.
+\end{itemize}
+The covariance is $\Sigma_{12} = \rho_{12} \sigma_1 \sigma_2 = (-0.20)(0.20)(0.10) = -0.004$. Thus:
+\[
+\boldsymbol{\mu} = \begin{bmatrix} 0.12 \\ 0.06 \end{bmatrix}, \quad \mathbf{\Sigma} = \begin{bmatrix} 0.040 & -0.004 \\ -0.004 & 0.010 \end{bmatrix}
+\]
+
+\subsection{Calculations and Strategy Comparisons}
+For weight $w_1 \in [0,1]$ and $w_2 = 1 - w_1$:
+\[
+\mathbb{E}[R_{\text{portf}}] = 0.06 + 0.06 w_1
+\]
+\[
+\text{Var}(R_{\text{portf}}) = 0.058 w_1^2 - 0.028 w_1 + 0.010
+\]
+
+\begin{table}[h!]
+\centering
+\caption{Comparison of Allocation Strategies ($N=2$)}
+\label{tab:strategies}
+\vspace{0.2cm}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Strategy} & \textbf{Asset 1 Weight ($w_1$)} & \textbf{Asset 2 Weight ($w_2$)} & \textbf{Expected Return} & \textbf{Volatility ($\sigma_{\text{portf}}$)} \\
+\midrule
+Single Best Asset & $100.0\%$ & $0.0\%$ & $12.0\%$ & $20.0\%$ \\
+Equal-Weighted ($1/N$) & $50.0\%$ & $50.0\%$ & $9.0\%$ & $10.25\%$ \\
+Analytical GMVP & $24.14\%$ & $75.86\%$ & $7.45\%$ & $\mathbf{8.14\%}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent \textbf{Mathematical Insight:} The GMVP achieves a portfolio volatility of $8.14\%$, which is strictly lower than the volatility of \textit{either} individual asset ($20\%$ and $10\%$). This explicitly proves how negative correlation and covariance structural modeling eliminate risk.
+
+\section{Plan and Resources}
+
+\subsection{Proposed Methodology}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Data Acquisition:} Download 3--5 years of daily price data for $N = 5 \text{--} 10$ S\&P 500 stocks across distinct sectors.
+    \item \textbf{Parameter Estimation:} Compute sample mean $\hat{\boldsymbol{\mu}}$ and sample covariance matrix $\hat{\mathbf{\Sigma}}$ from daily log-returns.
+    \item \textbf{Optimization \& Frontier Construction:} Solve QP models across a continuum of risk aversion parameters $\lambda > 0$ using Python (`cvxpy`).
+    \item \textbf{Out-of-Sample Backtesting:} Split data into $70\%$ in-sample training and $30\%$ out-of-sample testing windows to measure Sharpe ratios, drawdowns, and cumulative returns.
+\end{enumerate}
+
+\subsection{Initial Sources}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Course Outline:} \textit{Project Outline MATH2015 Fall 2026.pdf}.
+    \item \textbf{Linear Algebra \& Probability:} \textit{MATH2015\_Notes.pdf} (Chapters 1, 2, 13, 15).
+    \item \textbf{Portfolio Optimization Theory:} Daniel P. Palomar, \textit{Portfolio Optimization --- Theory and Application} (Chapters 6 \& 7).
+\end{itemize}
+
+\subsection{Verification Strategy}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Closed-Form Benchmark:} Compare unconstrained GMVP numerical output against the closed-form formula $\mathbf{w}_{\text{GMVP}} = \frac{\mathbf{\Sigma}^{-1}\mathbf{1}}{\mathbf{1}^T\mathbf{\Sigma}^{-1}\mathbf{1}}$.
+    \item \textbf{Constraint Checks:} Verify that $\mathbf{1}^T \mathbf{w} = 1$ and $\mathbf{w} \ge \mathbf{0}$ hold for all allocations.
+    \item \textbf{Positive Semidefiniteness:} Confirm $\mathbf{x}^T \hat{\mathbf{\Sigma}} \mathbf{x} \ge 0$ for all non-zero $\mathbf{x}$.
+\end{itemize}
+
+\section{Scope and Uncertainty}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Technical Difficulty (``Error Maximizer''):} Historical sample means $\hat{\boldsymbol{\mu}}$ are subject to severe estimation noise, causing Markowitz optimization to produce extreme, unstable weights.
+    \item \textbf{Scope Adaptation:} If $\hat{\boldsymbol{\mu}}$ estimation proves too volatile out-of-sample, we will narrow our scope to Risk-Based Portfolios (GMVP or Inverse-Volatility Allocations), which rely exclusively on estimating $\mathbf{\Sigma}$.
+\end{itemize}
+
+\section{AI Assistance Statement}
+AI assistance was utilized during Stage 1 to help structure the prospectus draft, verify matrix formatting in LaTeX, and refine the mathematical notation for linear algebra and probability concepts. All calculations and source references were verified independently by team members.
+
+\end{document}
